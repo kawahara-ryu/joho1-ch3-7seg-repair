@@ -1,0 +1,646 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>7セグメントLED電光修理工房 〜脱力オールスターズとエラーコードの謎〜</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DotGothic16&family=JetBrains+Mono:wght@600;800;900&family=M+PLUS+Rounded+1c:wght@500;700;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="./lego-base.css?v=seg_3.0">
+    <link rel="stylesheet" href="./lego-suite.css?v=seg_3.0">
+    <link rel="stylesheet" href="./style.css?v=seg_3.0">
+</head>
+<body class="seg-tester-body">
+    <!-- 固定ヘッダー（ポケット電子工作テスター SEG-V7） -->
+    <header class="factory-header">
+        <div class="brand-wrap">
+            <div class="brand-led-icon" aria-hidden="true">8</div>
+            <div>
+                <div class="brand-sub">
+                    <span class="seg-gen-badge">SEG-V7</span>
+                    <span>POCKET LED TESTER // 2025共テ本試対応</span>
+                </div>
+                <h1 class="brand-title">7セグメントLED電光修理工房</h1>
+            </div>
+        </div>
+        <div class="header-tools">
+            <button type="button" class="tool-btn btn-home-seg" onclick="backToTitle()">🏠 表紙</button>
+            <button type="button" class="tool-btn gold" onclick="segSuite.openMock()">📝 共通テスト演習</button>
+            <button type="button" class="tool-btn btn-suite-hub" onclick="segSuite.openHub()">🔥 特訓＆推し</button>
+            <button type="button" class="tool-btn" onclick="segSuite.toggleScratchpad()">✏️ メモ</button>
+            <button type="button" class="tool-btn" onclick="segSuite.openProjector()">📺 投影</button>
+            <button type="button" class="tool-btn" onclick="toraModal.open()">📘 虎の巻</button>
+            <button type="button" id="btn-bgm" class="tool-btn btn-sound is-off" onclick="toggleBgm()">🎵 BGM OFF</button>
+            <button type="button" id="btn-se" class="tool-btn btn-sound is-on" onclick="toggleSe()">🔊 SE ON</button>
+        </div>
+    </header>
+
+    <!-- 『つみべん生物』風 ポケット電子工作テスター SEG-V7 ステータス端末バー -->
+    <div class="tester-hud-wrap" aria-label="SEG-V7 ポケットテスター液晶モニター">
+        <div class="tester-hud-shell">
+            <div class="tester-badge-col">
+                <span class="tester-model-pill">SEG-V7</span>
+                <span class="tester-lv-pill" id="tester-lv">LV.1</span>
+                <span class="tester-pts-pill" id="tester-pts">0000 PT</span>
+            </div>
+            <div class="tester-lcd-screen">
+                <div class="lcd-grid-top">
+                    <span class="lcd-signal" id="tester-signal">SIG: 1111110 (0)</span>
+                    <span class="lcd-volt" id="tester-volt">5.0V · OK</span>
+                </div>
+                <div class="lcd-dialogue-box" id="tester-lcd-msg">
+                    🐱 SEG-V7 起動完了！ボタン[A/B/C]で共テ公式を即チェックできるニャ！
+                </div>
+            </div>
+            <div class="tester-abc-pads">
+                <button type="button" class="pocket-key key-a" onclick="pressTesterKey('A')" title="2の7乗の鉄則">
+                    <b>A</b><small>2⁷=128</small>
+                </button>
+                <button type="button" class="pocket-key key-b" onclick="pressTesterKey('B')" title="積の法則の鉄則">
+                    <b>B</b><small>積の法則</small>
+                </button>
+                <button type="button" class="pocket-key key-c" onclick="pressTesterKey('C')" title="チェックディジットの鉄則">
+                    <b>C</b><small>検品C</small>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- テスター判定コールアウト（pointer-events: none） -->
+    <div id="tester-callout" class="tester-callout" aria-live="polite">
+        <div class="tester-callout-main" id="tester-callout-main">REPAIR OK!!</div>
+        <div class="tester-callout-sub" id="tester-callout-sub">+200 PT</div>
+    </div>
+
+    <main class="factory-main">
+        <!-- ================================================================
+             1. タイトル画面（SEG-V7 ポケット電子工作テスター 2カラム1画面筐体）
+             ================================================================ -->
+        <section id="screen-title" class="screen active">
+            <div class="hero-board seg-v7-cabinet">
+                <div class="seg-v7-left">
+                    <div class="seg-lcd-bezel">
+                        <div class="seg-lcd-bezel-bar">
+                            <span class="seg-led-dot"></span>
+                            <span>LCD-DISPLAY // SEG-V7 DIAGNOSTICS</span>
+                            <span class="seg-gen-mini">GEN.2025</span>
+                        </div>
+                        <div class="hero-art-frame">
+                            <img src="./led_hero.jpg" alt="脱力虚無家電猫の7セグメントLED修理工房" class="hero-img">
+                            <span class="suite-hero-acc" id="seg-title-acc" aria-hidden="true"></span>
+                            <span class="hero-tag" id="seg-title-job">⚡ 時給1,100円 ハンダ見習い // 2025共テ対応</span>
+                        </div>
+                    </div>
+                    <div class="lego-mutter-box seg-yellow-box">
+                        <span class="lego-mutter-tag">🐱🍌🐧 脱力オールスターズのぼやき</span>
+                        <p class="lego-mutter-text">「時給1,100円で不良家電のLEDをハンダ付け中ニャ…全員総動員で早く終わらせて14時間寝るニャ…」</p>
+                    </div>
+                </div>
+
+                <div class="hero-body seg-v7-right">
+                    <div class="seg-title-kicker">POCKET ELECTRONIC TESTER // ALL STARS EDITION</div>
+                    <h2 class="hero-headline">
+                        <span>7本のLEDで</span><span class="hl-yellow">128通り＆エラーコード</span><span>完全攻略！</span>
+                    </h2>
+
+                    <div class="stage-preview-pills">
+                        <span>🐱 ST1: 7本LED＆7bit復元</span>
+                        <span>🍌 ST2: 大文字8・小文字5</span>
+                        <span>🐧 ST3: 積の法則＆途中式</span>
+                        <span>🐕 ST4: 断線バグ探偵</span>
+                        <span>🍙 ST5: 検品C＆自力算出</span>
+                    </div>
+
+                    <button type="button" class="btn-start-factory lego-pulse-guide" onclick="startFactory()">
+                        🔧 POWER ON！修理工房へ入るニャ！
+                    </button>
+
+                    <div class="seg-quick-tools">
+                        <button type="button" class="btn-seg-mini btn-suite-mock" onclick="segSuite.openMock()">📝 共通テスト演習(ア〜キ)</button>
+                        <button type="button" class="btn-seg-mini btn-suite-rp" onclick="segSuite.openRedPen()">🖍️ 赤ペン添削(ツッコミ)</button>
+                        <button type="button" class="btn-seg-mini btn-suite-sp" onclick="segSuite.openSpeed()">⚡ 60秒スピード検定</button>
+                        <button type="button" class="btn-seg-mini" onclick="segSuite.openWardrobe()">👗 着せ替え＆隠し実績</button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ================================================================
+             2. メイン体験ラボ（全5ステージ・脱力オールスターズ担当）
+             ================================================================ -->
+        <section id="screen-play" class="screen">
+            <nav class="stage-nav" aria-label="ステージ選択">
+                <button type="button" class="st-tab active" id="st-tab-1" onclick="switchStage(1)">
+                    <small>Stage 1 🐱</small><span>7セグ＆7bit復元</span>
+                </button>
+                <button type="button" class="st-tab" id="st-tab-2" onclick="switchStage(2)">
+                    <small>Stage 2 🍌</small><span>大文字8・小文字5</span>
+                </button>
+                <button type="button" class="st-tab" id="st-tab-3" onclick="switchStage(3)">
+                    <small>Stage 3 🐧</small><span>エラーコード桁数</span>
+                </button>
+                <button type="button" class="st-tab" id="st-tab-4" onclick="switchStage(4)">
+                    <small>Stage 4 🐕</small><span>断線バグ探偵</span>
+                </button>
+                <button type="button" class="st-tab" id="st-tab-5" onclick="switchStage(5)">
+                    <small>Stage 5 🍙</small><span>チェックディジット</span>
+                </button>
+            </nav>
+
+            <!-- ============================================================
+                 STAGE 1: 7セグメントLED点灯ラボ & 7bit解読パズル & 4bit vs 7bit
+                 ============================================================ -->
+            <div id="stage-1" class="stage-card active">
+                <div class="st-head">
+                    <span class="st-badge">STAGE 1 / 5：7本のLED（a〜g）と 2<sup>n</sup> 通り ＆ 4bit vs 7bit符号</span>
+                    <h2>💡 7セグメントLED点灯ラボ ＆ 全消灯込み128通りの罠</h2>
+                    <div class="cast-mutter-bar">
+                        <img src="./led_hero.jpg" alt="虚無ハンダ猫" class="cast-avatar">
+                        <div class="cast-mutter-body">
+                            <span class="lego-mutter-tag">🐱 虚無ハンダ猫（点灯チェック担当）</span>
+                            <p class="lego-mutter-text">「LEDは1本につきON(1)かOFF(0)の2通りニャ。全部消えてる『0000000』も1通りに数えるのを忘れる受験生が多発するニャ…」</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="lab-split">
+                    <!-- 左：特大SVG 7セグメントLED＆ビット表示＆4bit vs 7bitパイプライン -->
+                    <div class="board-panel">
+                        <div class="panel-bar">
+                            <span>🔴 クリックしてLED（a〜g）を点灯・消灯してみよう！</span>
+                            <span id="st1-char-badge" class="status-pill ok">認識：0</span>
+                        </div>
+
+                        <div class="st1-led-stage">
+                            <div id="st1-svg-wrap" class="big-led-housing"></div>
+                            <div class="st1-bit-readout">
+                                <div class="bit-label">7ビット点灯信号（a b c d e f g）</div>
+                                <div id="st1-bits-row" class="bits-toggle-row"></div>
+                                <div class="bin-summary mono">
+                                    2進数: <strong id="st1-bin-str" class="text-amber">1111110</strong>
+                                    ／ 10進数: <strong id="st1-dec-str" class="text-green">126</strong>
+                                </div>
+                                <div class="quick-preset-row">
+                                    <button type="button" class="mini-pill" onclick="setSt1Char('0')">0</button>
+                                    <button type="button" class="mini-pill" onclick="setSt1Char('3')">3</button>
+                                    <button type="button" class="mini-pill" onclick="setSt1Char('5')">5</button>
+                                    <button type="button" class="mini-pill" onclick="setSt1Char('8')">8</button>
+                                    <button type="button" class="mini-pill" onclick="setSt1Char('A')">A</button>
+                                    <button type="button" class="mini-pill" onclick="setSt1Char('E')">E</button>
+                                    <button type="button" class="mini-pill" onclick="setSt1Char('b')">b</button>
+                                    <button type="button" class="mini-pill warn" onclick="setSt1AllOff()">全消灯(0)</button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- 案①：4bit数値符号 vs 7bit点灯信号 対比モニター -->
+                        <div class="pipeline-box" id="st1-pipeline-box">
+                            <div class="pipeline-head">🔌 なぜ4bitじゃなく7bit？（符号化 vs 直接点灯のデコーダ変換）</div>
+                            <div id="st1-pipeline-body" class="pipeline-flow mono"></div>
+                        </div>
+                    </div>
+
+                    <!-- 右：2^n 通りシミュレータ ＋ モード切替（点灯オーダー vs 7bit復元パズル） -->
+                    <div class="ctrl-panel">
+                        <div class="power-box">
+                            <div class="ctrl-label">⚡ 使うLEDの本数（n本）と表現できるパターン総数</div>
+                            <div class="pill-btn-row" id="st1-n-btns">
+                                <button type="button" class="opt-pill" data-n="1" onclick="setSt1LedCount(1)">1本</button>
+                                <button type="button" class="opt-pill" data-n="2" onclick="setSt1LedCount(2)">2本</button>
+                                <button type="button" class="opt-pill" data-n="3" onclick="setSt1LedCount(3)">3本</button>
+                                <button type="button" class="opt-pill" data-n="4" onclick="setSt1LedCount(4)">4本</button>
+                                <button type="button" class="opt-pill" data-n="5" onclick="setSt1LedCount(5)">5本</button>
+                                <button type="button" class="opt-pill" data-n="6" onclick="setSt1LedCount(6)">6本</button>
+                                <button type="button" class="opt-pill active" data-n="7" onclick="setSt1LedCount(7)">7本(全部)</button>
+                            </div>
+                            <div class="power-result">
+                                <div id="st1-pow-expr" class="mono text-amber">2 × 2 × 2 × 2 × 2 × 2 × 2 = 2<sup>7</sup></div>
+                                <div class="pow-big">
+                                    全 <strong id="st1-pow-total" class="mono text-green">128</strong> 通り
+                                    <small id="st1-pow-note">（全消灯 0000000 を含む！ 7×2=14 ではないニャ！）</small>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Stage 1 チャレンジ切替（点灯オーダー vs 案① 7bit解読パズル） -->
+                        <div class="sub-mode-tabs" id="st1-mode-tabs">
+                            <button type="button" class="sub-tab active" data-st1mode="order" onclick="setSt1Mode('order')">🎯 逆引き点灯オーダー</button>
+                            <button type="button" class="sub-tab" data-st1mode="decode" onclick="setSt1Mode('decode')">🔁 7bit列➔文字復元パズル</button>
+                        </div>
+
+                        <div id="st1-pane-order">
+                            <div id="st1-reverse-order"></div>
+                        </div>
+
+                        <!-- 案①：7ビット列 ➔ 文字復元パズル（全3問） -->
+                        <div id="st1-pane-decode" style="display:none;">
+                            <div class="decode-panel">
+                                <div class="st2-quiz-head">
+                                    <span>🔁 受信した7ビット列（a〜g）は何の文字？</span>
+                                    <span id="st1-dec-prog" class="mono text-amber">問題 1 / 3</span>
+                                </div>
+                                <div class="decode-bits-display mono" id="st1-dec-bits">0 1 1 0 1 1 1</div>
+                                <div class="decode-hint-line" id="st1-dec-hint">ヒント：左のLEDで実際に同じ0/1を入力して確かめてもOKニャ！</div>
+                                <div id="st1-dec-opts" class="pill-btn-row"></div>
+                                <div id="st1-dec-fb" class="audio-status-txt"></div>
+                            </div>
+                        </div>
+
+                        <button type="button" class="btn-next-stage" onclick="switchStage(2)">
+                            次はボクバナナ登場！大文字8・小文字5鑑定へ（Stage 2） ▶
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ============================================================
+                 STAGE 2: ボクバナナの文字鑑定ラボ（1本違い点滅＋無理ゲー文字）
+                 ============================================================ -->
+            <div id="stage-2" class="stage-card">
+                <div class="st-head">
+                    <span class="st-badge">STAGE 2 / 5：7セグメントLEDで区別できる13種のアルファベット</span>
+                    <h2>🔤 読める文字 vs 被るNG文字 ＆ ギリギリ1本差ハイライト</h2>
+                    <div class="cast-mutter-bar banana">
+                        <img src="./avatar_banana.jpg" alt="ボクバナナ" class="cast-avatar">
+                        <div class="cast-mutter-body">
+                            <span class="lego-mutter-tag">🍌 ボクバナナ（緊急謝罪・文字鑑定担当）</span>
+                            <p class="lego-mutter-text">「大文字の『B』と数字『8』が同じ形で緊急謝罪会見なんだが…逆に『6とb』や『9とy』はたった1本の差で奇跡的に区別できるぞ！」</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="lab-split">
+                    <div class="board-panel">
+                        <div class="panel-bar">
+                            <span>🔍 アルファベット・境界ペア・無理ゲー文字をクリック比較！</span>
+                            <span id="st2-verdict-pill" class="status-pill ok">採用OK（大文字8種）</span>
+                        </div>
+
+                        <div class="st2-compare-row">
+                            <div class="st2-led-card">
+                                <div class="st2-led-cap" id="st2-left-cap">試作アルファベット</div>
+                                <div id="st2-svg-left" class="mid-led-housing"></div>
+                                <div id="st2-left-name" class="mono st2-char-name">A（大文字）</div>
+                            </div>
+                            <div class="st2-vs-badge" id="st2-vs-badge">✅ 独自形状</div>
+                            <div class="st2-led-card">
+                                <div class="st2-led-cap" id="st2-right-cap">比較対象</div>
+                                <div id="st2-svg-right" class="mid-led-housing"></div>
+                                <div id="st2-right-name" class="mono st2-char-name">数字と被りなし！</div>
+                            </div>
+                        </div>
+
+                        <div id="st2-detail-note" class="trap-note"></div>
+                    </div>
+
+                    <div class="ctrl-panel">
+                        <div class="char-group-box">
+                            <div class="ctrl-label text-green">🟢 採用OK：大文字（8種類）</div>
+                            <div id="st2-upper-btns" class="char-btn-grid"></div>
+                        </div>
+                        <div class="char-group-box">
+                            <div class="ctrl-label text-cyan">🔵 採用OK：小文字（5種類）</div>
+                            <div id="st2-lower-btns" class="char-btn-grid"></div>
+                        </div>
+                        <div class="char-group-box">
+                            <div class="ctrl-label text-red">🔴 不採用：数字と完全被りNG例</div>
+                            <div id="st2-ng-btns" class="char-btn-grid"></div>
+                        </div>
+                        <!-- 案②：1本違い境界ペア ＆ 表現不能な無理ゲー文字 -->
+                        <div class="char-group-box">
+                            <div class="ctrl-label text-amber">⚖️ ギリギリ区別OKペア（1本差が黄色点滅！）＆ 🍌 無理ゲー文字</div>
+                            <div id="st2-special-btns" class="char-btn-grid"></div>
+                        </div>
+
+                        <!-- 仕分けミニクイズ -->
+                        <div class="st2-quiz-card">
+                            <div class="st2-quiz-head">
+                                <span>⚡ 仕分けスピード検定</span>
+                                <span id="st2-quiz-prog" class="mono text-amber">問題 1 / 3</span>
+                            </div>
+                            <div id="st2-quiz-q" class="st2-quiz-q"></div>
+                            <div id="st2-quiz-opts" class="pill-btn-row"></div>
+                            <div id="st2-quiz-fb" class="audio-status-txt"></div>
+                        </div>
+
+                        <button type="button" class="btn-next-stage" onclick="switchStage(3)">
+                            次はチルペンギン登場！エラーコード必要部品数へ（Stage 3） ▶
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ============================================================
+                 STAGE 3: チルペンギンのエラーコード桁数＆途中式ブロック検定
+                 ============================================================ -->
+            <div id="stage-3" class="stage-card">
+                <div class="st-head">
+                    <span class="st-badge">STAGE 3 / 5：2025年本試験 問2「カ」完全攻略！</span>
+                    <h2>🧮 エラーコード部品数シミュレータ ＆ 途中式ブロック検定</h2>
+                    <div class="cast-mutter-bar penguin">
+                        <img src="./avatar_penguin.jpg" alt="チルペンギン" class="cast-avatar">
+                        <div class="cast-mutter-body">
+                            <span class="lego-mutter-tag">🐧 チルペンギン（氷山リモート設計長）</span>
+                            <p class="lego-mutter-text">「掛け算じゃなく足し算する奴と、先頭2桁の部品を足し忘れる奴は氷山行きペン…早く終わらせて浮き輪でチルるペン…」</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 6連装エラーコード電光ボード -->
+                <div class="multi-led-banner">
+                    <div class="panel-bar">
+                        <span>📟 実機プレビュー：7セグメントLED <strong id="st3-count-head" class="text-amber">4</strong> 連装エラーコード表示器</span>
+                        <span id="st3-goal-pill" class="status-pill warn">目標 5,000種類 に不足！</span>
+                    </div>
+                    <div id="st3-led-strip" class="led-strip-row"></div>
+                    <div class="st3-formula-strip">
+                        <div class="formula-main">
+                            <span>📐 積の法則（掛け算）：</span>
+                            <code id="st3-formula-expr" class="mono">8 × 5 × 10 × 10 = 4,000 通り</code>
+                        </div>
+                        <div id="st3-trap-compare" class="formula-trap">
+                            ⚠️ よくある誤答（足し算）：8 + 5 + 10 + 10 = 33 通り（大ハズレ！）
+                        </div>
+                    </div>
+                </div>
+
+                <div class="lab-split">
+                    <div class="board-panel">
+                        <div class="ctrl-group">
+                            <label class="ctrl-label">🔩 1. 7セグメントLEDの部品個数（合計何個つなぐ？）</label>
+                            <div class="pill-btn-row" id="st3-digits-btns">
+                                <button type="button" class="opt-pill" data-d="2" onclick="setSt3Digits(2)">2個</button>
+                                <button type="button" class="opt-pill" data-d="3" onclick="setSt3Digits(3)">3個</button>
+                                <button type="button" class="opt-pill active" data-d="4" onclick="setSt3Digits(4)">4個</button>
+                                <button type="button" class="opt-pill" data-d="5" onclick="setSt3Digits(5)">5個</button>
+                                <button type="button" class="opt-pill" data-d="6" onclick="setSt3Digits(6)">6個</button>
+                            </div>
+                        </div>
+
+                        <div class="ctrl-group">
+                            <label class="ctrl-label">📋 2. 桁ルールプリセット（各桁で使う文字種）</label>
+                            <div class="pill-btn-row" id="st3-rule-btns">
+                                <button type="button" class="opt-pill active" data-rule="exam2025" onclick="setSt3Rule('exam2025')">大文字(8)→小文字(5)→数字(10)…</button>
+                                <button type="button" class="opt-pill" data-rule="upper_num" onclick="setSt3Rule('upper_num')">大文字(8)→数字(10)…</button>
+                                <button type="button" class="opt-pill" data-rule="num_only" onclick="setSt3Rule('num_only')">すべて数字(10)のみ</button>
+                            </div>
+                        </div>
+
+                        <div class="ctrl-group">
+                            <label class="ctrl-label">🎯 3. 目標エラーコード種類数（確認用）</label>
+                            <div class="pill-btn-row" id="st3-goal-btns">
+                                <button type="button" class="opt-pill" data-g="300" onclick="setSt3Goal(300)">300種類</button>
+                                <button type="button" class="opt-pill active" data-g="5000" onclick="setSt3Goal(5000)">5,000種類</button>
+                                <button type="button" class="opt-pill" data-g="50000" onclick="setSt3Goal(50000)">50,000種類</button>
+                            </div>
+                        </div>
+
+                        <div class="meter-wrap">
+                            <div class="meter-head">
+                                <span>達成メーター</span>
+                                <strong id="st3-meter-txt" class="mono">4,000 / 5,000 通り（80%）</strong>
+                            </div>
+                            <div class="meter-track">
+                                <div id="st3-meter-fill" class="meter-fill" style="width:80%;"></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="ctrl-panel">
+                        <!-- Stage 3 タブ切替（逆引きオーダー vs 案③ 途中式ブロック検定） -->
+                        <div class="sub-mode-tabs" id="st3-mode-tabs">
+                            <button type="button" class="sub-tab active" data-st3mode="order" onclick="setSt3Mode('order')">🎯 部品数オーダー</button>
+                            <button type="button" class="sub-tab" data-st3mode="formula" onclick="setSt3Mode('formula')">⚡ 途中式ブロック検定</button>
+                        </div>
+
+                        <div id="st3-pane-order">
+                            <div id="st3-reverse-order"></div>
+                        </div>
+
+                        <!-- 案③：途中式ブロック組立検定（全3問） -->
+                        <div id="st3-pane-formula" style="display:none;">
+                            <div class="formula-drill-card">
+                                <div class="st2-quiz-head">
+                                    <span>⚡ ペンギン設計長の途中式検定</span>
+                                    <span id="st3-drill-prog" class="mono text-amber">検定 1 / 3</span>
+                                </div>
+                                <div id="st3-drill-prompt" class="drill-prompt-txt"></div>
+                                <div id="st3-drill-slots" class="drill-slots-grid"></div>
+                                <button type="button" class="btn-check-drill" onclick="checkSt3FormulaDrill()">🛎️ この途中式で採点するペン！</button>
+                                <div id="st3-drill-fb" class="drill-fb-box">3つのブロックを選んで採点するペン！</div>
+                            </div>
+                        </div>
+
+                        <button type="button" class="btn-next-stage" onclick="switchStage(4)">
+                            次は拒否柴犬登場！断線故障バグ探偵へ（Stage 4） ▶
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ============================================================
+                 STAGE 4: 絶対拒絶魔シバイヌンの断線故障バグ探偵（全3事件）
+                 ============================================================ -->
+            <div id="stage-4" class="stage-card">
+                <div class="st-head">
+                    <span class="st-badge">STAGE 4 / 5：7セグ構造＆2進数ビットの現場応用</span>
+                    <h2>🕵️ 断線故障バグ探偵：消えた1本のLEDを特定せよ！</h2>
+                    <div class="cast-mutter-bar shiba">
+                        <img src="./avatar_shiba.jpg" alt="絶対拒絶魔シバイヌン" class="cast-avatar">
+                        <div class="cast-mutter-body">
+                            <span class="lego-mutter-tag">🐕 絶対拒絶魔シバイヌン（断線バグ嗅覚探偵）</span>
+                            <p class="lego-mutter-text">「むにゅ〜…壊れた1本のLED（a〜g）を特定するまで、散歩も出勤もここから1ミリも動くのを断固拒否するワン！」</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="sub-mode-tabs" id="st4-case-tabs">
+                    <button type="button" class="sub-tab active" data-case="0" onclick="selectBugCase(0)">事件1：8が0に化けた炊飯器</button>
+                    <button type="button" class="sub-tab" data-case="1" onclick="selectBugCase(1)">事件2：8と9が6と5に化けた！</button>
+                    <button type="button" class="sub-tab" data-case="2" onclick="selectBugCase(2)">事件3：EがFになった電子レンジ</button>
+                </div>
+
+                <div class="lab-split">
+                    <div class="board-panel">
+                        <div id="st4-brief" class="trap-note"></div>
+                        <div class="st2-compare-row">
+                            <div class="st2-led-card">
+                                <div class="st2-led-cap">本来表示すべき正常画面</div>
+                                <div id="st4-svg-expected" class="bug-led-pair"></div>
+                                <div id="st4-exp-label" class="mono st2-char-name"></div>
+                            </div>
+                            <div class="st2-vs-badge warn">⚡ 断線発生</div>
+                            <div class="st2-led-card">
+                                <div class="st2-led-cap">実際に表示された故障画面</div>
+                                <div id="st4-svg-actual" class="bug-led-pair"></div>
+                                <div id="st4-act-label" class="mono st2-char-name"></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="ctrl-panel">
+                        <div class="ctrl-label">🔍 断線して常に OFF（0）になっているセグメントを告発せよ！</div>
+                        <div id="st4-seg-choices" class="seg-accuse-grid"></div>
+                        <div id="st4-feedback" class="verdict-card neutral">
+                            左の「正常画面」と「故障画面」の差分を見比べて、消えている棒（a〜g）を選ぶワン！
+                        </div>
+
+                        <button type="button" class="btn-next-stage" onclick="switchStage(5)">
+                            最終ステージ！おにぎり検品官の問3ラボへ（Stage 5） ▶
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ============================================================
+                 STAGE 5: 早弁おにぎり検品官のチェックディジット＆自力算出ドリル
+                 ============================================================ -->
+            <div id="stage-5" class="stage-card">
+                <div class="st-head">
+                    <span class="st-badge">STAGE 5 / 5：2025年本試験 第1問「問3（キ・ク）」完全体得！</span>
+                    <h2>🛡️ チェックディジット検品ゲート ＆ 自力算出ドリル</h2>
+                    <div class="cast-mutter-bar onigiri">
+                        <img src="./avatar_onigiri.jpg" alt="早弁おにぎり検品官" class="cast-avatar">
+                        <div class="cast-mutter-body">
+                            <span class="lego-mutter-tag">🍙 早弁おにぎり検品官（チェックディジット担当）</span>
+                            <p class="lego-mutter-text">「唐揚げ食べながら検品中ムスビ！隣り合う2桁の逆入力は方法Aを素通りするし、差が5のペアだと方法Bでもすり抜ける謎まで暴くムスビ！」</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Stage 5 タブ切替（検品スキャン実験 vs 案④ 自力算出ドリル） -->
+                <div class="sub-mode-tabs" id="st5-mode-tabs">
+                    <button type="button" class="sub-tab active" data-st5mode="scan" onclick="setSt5Mode('scan')">🧪 検品スキャン＆差が5の弱点実験</button>
+                    <button type="button" class="sub-tab" data-st5mode="calc" onclick="setSt5Mode('calc')">🧮 チェックディジット自力算出ドリル（全3問）</button>
+                </div>
+
+                <!-- ペインA：検品スキャン実験 -->
+                <div id="st5-pane-scan">
+                    <div class="lab-split">
+                        <!-- 左：正しいID（クリックで自由編集可）からチェックディジットCを生成 -->
+                        <div class="board-panel">
+                            <div class="panel-bar">
+                                <span>🏭 ステップ①：正しい5桁ID（▲▼で自由変更可！）＋ 検査数字 C</span>
+                                <button type="button" class="mini-pill" onclick="randomizeSt5Id()">🎲 別IDに変更</button>
+                            </div>
+
+                            <div id="st5-correct-leds" class="st5-led-row"></div>
+
+                            <div class="method-compare-grid">
+                                <div class="method-card">
+                                    <div class="method-title">【方法A】単純合計（重み すべて×1）</div>
+                                    <div id="st5-calc-a" class="mono method-expr"></div>
+                                    <div class="method-res">チェックディジット C<sub>A</sub> = <strong id="st5-cd-a" class="mono text-amber">2</strong></div>
+                                </div>
+                                <div class="method-card highlight">
+                                    <div class="method-title">【方法B】奇数桁(N5,N3,N1)を ×3倍</div>
+                                    <div id="st5-calc-b" class="mono method-expr"></div>
+                                    <div class="method-res">チェックディジット C<sub>B</sub> = <strong id="st5-cd-b" class="mono text-green">6</strong></div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- 右：わざと入力ミスを起こして検出テスト！ -->
+                        <div class="ctrl-panel">
+                            <div class="ctrl-label">🧪 ステップ②：わざと入力ミスを起こして検品スキャン！</div>
+                            <div class="pill-btn-row" id="st5-mistake-btns">
+                                <button type="button" class="opt-pill active" data-m="none" onclick="applySt5Mistake('none')">✅ 正常入力</button>
+                                <button type="button" class="opt-pill" data-m="single" onclick="applySt5Mistake('single')">✏️ 1桁だけミス</button>
+                                <button type="button" class="opt-pill" data-m="swap_adj" onclick="applySt5Mistake('swap_adj')">🔀 隣り合う2桁を逆入力</button>
+                                <button type="button" class="opt-pill" data-m="swap_odd" onclick="applySt5Mistake('swap_odd')">🔁 奇数桁どうしを逆入力</button>
+                                <button type="button" class="opt-pill special-warn" data-m="swap_diff5" onclick="applySt5Mistake('swap_diff5')">🤯 差が5のペア(7と2)を逆入力</button>
+                            </div>
+
+                            <div class="st5-input-preview">
+                                <span>入力された5桁ID：</span>
+                                <strong id="st5-entered-id" class="mono text-amber">3 1 8 4 2</strong>
+                                <small id="st5-mistake-desc"></small>
+                            </div>
+
+                            <div class="scan-result-grid">
+                                <div id="st5-res-a" class="scan-box ok"></div>
+                                <div id="st5-res-b" class="scan-box ok"></div>
+                            </div>
+
+                            <div id="st5-takeaway" class="trap-note"></div>
+
+                            <button type="button" class="btn-finish-factory" onclick="showClearScreen()">
+                                🏆 全5ステージ修理完了！優良電工認定証を受け取る ▶
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ペインB：案④ チェックディジット自力算出ドリル（2025本試 問3「キ」＋R=0罠） -->
+                <div id="st5-pane-calc" style="display:none;">
+                    <div class="cd-drill-panel">
+                        <div class="st2-quiz-head">
+                            <span>🧮 2025本試「問3キ」対策！チェックディジット自力算出ドリル</span>
+                            <span id="st5-drill-prog" class="mono text-amber">ドリル 1 / 3</span>
+                        </div>
+                        <div id="st5-drill-prompt" class="drill-prompt-txt"></div>
+                        <div id="st5-drill-id-strip" class="st5-drill-id-row mono"></div>
+                        <div class="ctrl-label">⌨️ チェックディジット C（1桁）を選んで答えるムスビ！</div>
+                        <div id="st5-drill-keypad" class="keypad-row"></div>
+                        <div id="st5-drill-fb" class="drill-fb-box">合計を出して10で割った余りRを求め、10 - R（ただし R=0 なら 0！）を計算するムスビ！</div>
+                        <button type="button" class="btn-finish-factory" onclick="showClearScreen()" style="margin-top:10px;">
+                            🏆 優良電工認定証を受け取る ▶
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ================================================================
+             3. クリア画面（脱力虚無猫の表彰＋シンプル合言葉コピー）
+             ================================================================ -->
+        <section id="screen-clear" class="screen">
+            <div class="clear-board">
+                <div class="clear-art-frame">
+                    <img src="./led_clear.jpg" alt="脱力家電猫の優良電工認定クリア" class="hero-img">
+                </div>
+
+                <h2 class="clear-title">🏆 ALL CLEAR！7セグ＆エラーコード修理マスター！</h2>
+
+                <div class="seg-clear-stats">
+                    <span>MODEL: <strong class="hl-pink">SEG-V7</strong></span>
+                    <span>REPAIR LV: <strong id="clear-seg-lv" class="hl-yellow">LV.5</strong></span>
+                    <span>SCORE: <strong id="clear-seg-pts" class="text-green">0000 PT</strong></span>
+                </div>
+
+                <div class="lego-mutter-box">
+                    <span class="lego-mutter-tag">👑 脱力オールスターズの本音</span>
+                    <p class="lego-mutter-text">「2025年本試験の問2も問3も完全制覇したニャ…バナナもペンギンも柴犬もおにぎりも全員定時退勤して14時間爆睡するニャ…」</p>
+                </div>
+
+                <!-- ⑥ デジタル認定免許証＋③ 9:16スマホ用カンペ -->
+                <div id="seg-license-slot"></div>
+                <!-- ② つまずき診断カルテ -->
+                <div id="seg-karte-slot"></div>
+                <!-- ⑪ スタンプラリー自動刻印通知 -->
+                <div id="seg-stamp-chip" class="ls-stamp-chip"></div>
+                <!-- ⑦ 上位バッジ付き Google Classroom 提出用あいことば -->
+                <div id="passcode-slot"></div>
+
+                <div class="clear-actions">
+                    <button type="button" class="tool-btn gold" onclick="segSuite.openMock()">📝 共通テスト演習(全2類題)</button>
+                    <button type="button" class="tool-btn" onclick="segSuite.openRedPen()">🖍️ 赤ペン添削</button>
+                    <button type="button" class="tool-btn" onclick="segSuite.openSpeed()">⚡ 60秒スピード検定</button>
+                    <button type="button" class="tool-btn" onclick="backToTitle()">🏠 タイトルへ戻る</button>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer class="factory-footer">
+        <span>SEG-V7 POCKET LED TESTER // 高校「情報I」第3章 2進数＆符号化</span>
+        <span class="footer-bgm-credit">BGM: 魔王魂</span>
+    </footer>
+
+    <script src="./lego-audio.js?v=seg_3.0"></script>
+    <script src="./lego-ui.js?v=seg_3.0"></script>
+    <script src="./lego-suite.js?v=seg_3.0"></script>
+    <script src="./main.js?v=seg_3.0"></script>
+</body>
+</html>
